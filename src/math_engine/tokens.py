@@ -1,6 +1,6 @@
-from enum import Enum
+from enum import Enum, auto
 
-class Token(Enum):
+class TokenType(Enum):
 	VARIABLE = auto() # e.g. a
 	ASSIGN = auto() # =
 	NUMBER = auto() # e.g. 4 or 3.14
