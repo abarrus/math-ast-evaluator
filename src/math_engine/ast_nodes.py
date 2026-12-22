@@ -146,21 +146,12 @@ class UnaryOp(ASTNode):
     operator: UnaryOperator
 
 @dataclass
-class Vector(ASTNode):
-    """
-    Attributes:
-        elements (list[ASTNode]): The expressions for the rows of the vector
-    Example:
-        >>> "[2,3] is equivalent to Vector([ Number(2), Number(3) ])
-    """
-    elements: list[ASTNode]
-
-@dataclass
 class Matrix(ASTNode):
     """
+    Vector or matrix
     Attributes:
-        elements (list[ASTNode]): The expressions for the column vectors of the matrix
+        elements (list[ASTNode]): The expressions for the rows of the vector. If this is a matrix, the rows will be Matrix's
     Example:
-        >>> "[ [1,2], [3,4] ] is equivalent to Matrix([ Vector([Number(1),Number(2)]), Vector([Number(3),Number(4)]) ])
+        >>> "[2,3] is equivalent to Matrix([ Number(2), Number(3) ])
     """
-    columns: list[ASTNode]
+    elements: list[ASTNode]

@@ -9,14 +9,13 @@ from math_engine.ast_nodes import (
     Fraction,
     Function,
     FunctionType,
-    Matrix,
     Norm,
     Number,
     Root,
     UnaryOp,
     UnaryOperator,
     Variable,
-    Vector,
+    Matrix,
 )
 
 def test_valid_basic_nodes():
@@ -47,13 +46,13 @@ def test_valid_operations():
     assert func.args == [Number(0)]
 
 def test_valid_linear_algebra_nodes():
-    v1 = Vector([Number(1), Number(2)])
-    v2 = Vector([Number(3), Number(4)])
+    v1 = Matrix([Number(1), Number(2)])
+    v2 = Matrix([Number(3), Number(4)])
     mat = Matrix([v1, v2])
     norm = Norm(v1)
     bars = Bars(mat)
 
-    assert len(mat.columns) == 2
+    assert len(mat.elements) == 2
     assert norm.operand == v1
     assert bars.operand == mat
 
@@ -64,7 +63,7 @@ def test_valid_linear_algebra_nodes():
         lambda: Variable(123),  # int instead of str
         lambda: Assign("x", Number(5)),  # str instead of Variable
         lambda: BinOp(5, BinOperator.ADD, Number(2)),  # raw int instead of ASTNode
-        lambda: Vector([1, 2]),  # list of ints instead of list[ASTNode]
+        lambda: Matrix([1, 2]),  # list of ints instead of list[ASTNode]
         lambda: Function(FunctionType.COS, Number(0)),  # ASTNode instead of list[ASTNode]
     ],
 )
