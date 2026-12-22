@@ -1,5 +1,5 @@
 import re
-from .tokens import Token, TokenType # dot makes it a relative import - path still works in test
+from .tokens import Token, TokenType, EOFToken # dot makes it a relative import - path still works in test
 
 def parse_number(value):
 	try:
@@ -117,7 +117,7 @@ def tokenize(expr):
 
 		if not valid_token_found:
 			raise ValueError(f"Unknown token '{expr[pos]}' at position {pos}")
-	tokens.append(Token(TokenType.EOF, None))
+	tokens.append(EOFToken())
 	return tokens
 
 def main():

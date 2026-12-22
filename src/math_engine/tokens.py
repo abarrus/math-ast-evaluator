@@ -20,6 +20,9 @@ class TokenType(Enum):
 	COMMA = auto() # ,
 	EOF = auto()
 
+def EOFToken():
+	return Token(TokenType.EOF, None)
+
 class Token:
 	"""
 	Attributes:
@@ -36,4 +39,3 @@ class Token:
 	# TODO delete, for debugging
 	def __repr__(self):
 		return f"Token({self.token_type.name}, {self.val})"
-
