@@ -13,77 +13,77 @@ def parse_number(value):
 token_matches = [
 	{
 		"token_type": TokenType.FUNC,
-		"pattern": r"(arc|a)?(cos|sin|tan|csc|sec|cot)",
+		"pattern": re.compile(r"(arc|a)?(cos|sin|tan|csc|sec|cot)"),
 		"value_extractor": lambda f: "a"+f[3:] if f[:3] == "arc" else f
 	},
 	{
 		"token_type": TokenType.FUNC,
-		"pattern": r"sqrt|cbrt|nthroot"
+		"pattern": re.compile(r"sqrt|cbrt|nthroot")
 	},
 	{
 		"token_type": TokenType.DOUBLEBAR,
-		"pattern": r"\|\|"
+		"pattern": re.compile(r"\|\|")
 	},
 	{
 		"token_type": TokenType.BAR,
-		"pattern": r"\|"
+		"pattern": re.compile(r"\|")
 	},
 	{
 		"token_type": TokenType.VARIABLE,
-		"pattern": r"[a-zA-Z]"
+		"pattern": re.compile(r"[a-zA-Z]")
 	},
 	{
 		"token_type": TokenType.ASSIGN,
-		"pattern": r"="
+		"pattern": re.compile(r"=")
 	},
 	{
 		"token_type": TokenType.NUMBER,
-		"pattern": r"\d+(\.\d+)?",
+		"pattern": re.compile(r"\d+(\.\d+)?"),
 		"value_extractor": parse_number
 	},
 	{
 		"token_type": TokenType.PLUS,
-		"pattern": r"\+"
+		"pattern": re.compile(r"\+")
 	},
 	{
 		"token_type": TokenType.MINUS,
-		"pattern": r"-"
+		"pattern": re.compile(r"-")
 	},
 	{
 		"token_type": TokenType.STAR,
-		"pattern": r"\*"
+		"pattern": re.compile(r"\*")
 	},
 	{
 		"token_type": TokenType.SLASH,
-		"pattern": r"/"
+		"pattern": re.compile(r"/")
 	},
 	{
 		"token_type": TokenType.CARET,
-		"pattern": r"\^"
+		"pattern": re.compile(r"\^")
 	},
 	{
 		"token_type": TokenType.BANG,
-		"pattern": r"!"
+		"pattern": re.compile(r"!")
 	},
 	{
 		"token_type": TokenType.OPENPAREN,
-		"pattern": r"\("
+		"pattern": re.compile(r"\(")
 	},
 	{
 		"token_type": TokenType.CLOSEPAREN,
-		"pattern": r"\)"
+		"pattern": re.compile(r"\)")
 	},
 	{
 		"token_type": TokenType.OPENBRACKET,
-		"pattern": r"\["
+		"pattern": re.compile(r"\[")
 	},
 	{
 		"token_type": TokenType.CLOSEBRACKET,
-		"pattern": r"\]"
+		"pattern": re.compile(r"\]")
 	},
 	{
 		"token_type": TokenType.COMMA,
-		"pattern": r","
+		"pattern": re.compile(r",")
 	}
 ]
 
@@ -102,7 +102,7 @@ def tokenize(expr):
 		valid_token_found = False
 
 		for token_match in token_matches:
-			pattern = re.compile(token_match["pattern"])
+			pattern = token_match["pattern"]
 			match = pattern.match(expr, pos)
 			
 			if match:
@@ -127,4 +127,4 @@ def main():
 		expr = input("Expr >>> ")
 		print(tokenize(expr))
 
-main()
+#main()
