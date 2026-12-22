@@ -24,7 +24,7 @@ class Token:
 	"""
 	Attributes:
 		token_type (TokenType): Category of the token
-		val (str | int | float): The value of the oken
+		val (str | int | float): The value of the token
 	
 	Example:
 		>>> token = Token(TokenType.NUMBER, 4)
