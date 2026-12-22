@@ -1,5 +1,5 @@
 import re
-from tokens import TokenType
+from .tokens import TokenType # dot makes it a relative import - path still works in test
 
 def parse_number(value):
 	try:
@@ -13,7 +13,12 @@ def parse_number(value):
 token_matches = [
 	{
 		"token_type": TokenType.FUNC,
-		"pattern": r"(arc)?(cos|sin|tan|csc|sec|cot)"
+		"pattern": r"(arc|a)?(cos|sin|tan|csc|sec|cot)",
+		"value_extractor": lambda f: "a"+f[3:] if f[:3] == "arc" else f
+	},
+	{
+		"token_type": TokenType.FUNC,
+		"pattern": r"sqrt|cbrt|nthroot"
 	},
 	{
 		"token_type": TokenType.DOUBLEBAR,
@@ -135,4 +140,4 @@ def main():
 		expr = input("Expr >>> ")
 		print(tokenize(expr))
 
-main()
+#main()
