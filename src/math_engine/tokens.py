@@ -19,3 +19,21 @@ class TokenType(Enum):
 	CLOSEBRACKET = auto() # ]
 	COMMA = auto() # ,
 	EOF = auto()
+
+class Token:
+	"""
+	Attributes:
+		token_type (TokenType): Category of the token
+		val (str | int | float): The value of the oken
+	
+	Example:
+		>>> token = Token(TokenType.NUMBER, 4)
+	"""
+	def __init__(self, token_type, val):
+		self.token_type = token_type
+		self.val = val
+
+	# TODO delete, for debugging
+	def __repr__(self):
+		return f"Token({self.token_type.name}, {self.val})"
+

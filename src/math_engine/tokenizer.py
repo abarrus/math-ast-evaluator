@@ -1,5 +1,5 @@
 import re
-from .tokens import TokenType # dot makes it a relative import - path still works in test
+from .tokens import Token, TokenType # dot makes it a relative import - path still works in test
 
 def parse_number(value):
 	try:
@@ -87,31 +87,18 @@ token_matches = [
 	}
 ]
 
-class Token:
-	"""
-	Attributes:
-		token_type (TokenType): Category of the token
-		val (str | int | float): The value of the oken
-	
-	Example:
-		>>> token = Token(TokenType.NUMBER, 4)
-	"""
-	def __init__(self, token_type, val):
-		self.token_type = token_type
-		self.val = val
-
-	# TODO delete, for debugging
-	def __repr__(self):
-		return f"Token({self.token_type.name}, {self.val})"
-
 def tokenize(expr):
 	pos = 0
 	tokens = []
-
-	# remove all whitespace
-	expr = "".join(expr.split())
 	
 	while pos < len(expr):
+		# ignore space here instead of stripping all spaces at the beginning
+		# so that pos correctly shows position in the string
+		# and stuff like "c os" wont be marked as "cos"
+		if expr[pos].isspace():
+			pos += 1
+			continue
+
 		valid_token_found = False
 
 		for token_match in token_matches:
@@ -140,4 +127,4 @@ def main():
 		expr = input("Expr >>> ")
 		print(tokenize(expr))
 
-#main()
+main()
