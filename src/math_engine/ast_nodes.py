@@ -22,19 +22,6 @@ class ASTNode:
             if not isinstance(value, expected_type):
                 raise TypeError(f"{name} must be {expected_type}, got {type(value).__name__}")
 
-@dataclass
-class Root(ASTNode):
-    """
-    Attributes:
-        index (ASTNode): The degree of the root (e.g. 2 for a square root)
-        radicand (ASTNode): The expression whose root is being found
-    
-    Example:
-        >>> "cbrt(6)" is equivalent to Root(Number(3), Number(6))
-    """
-    index: ASTNode
-    radicand: ASTNode
-
 class FunctionType(StrEnum):
     SIN = 'sin'
     COS = 'cos'
@@ -48,6 +35,22 @@ class FunctionType(StrEnum):
     ACSC = 'acsc'
     ASEC = 'asec'
     ACOT = 'acot'
+
+@dataclass(frozen=True)
+class FunctionSpec:
+    min_args: int
+    max_args: int | None = None  # None = variadic (unbounded)
+
+    def accepts(self, count: int) -> bool:
+        return count >= self.min_args and (
+            self.max_args is None or count <= self.max_args
+        )
+
+# for now ALL functions take one argument
+# this is what you change later when adding more functions
+FUNCTION_SPECS: dict[FunctionType, FunctionSpec] = {
+    fn: FunctionSpec(min_args=1, max_args=1) for fn in FunctionType
+}
 
 @dataclass
 class Function(ASTNode):
@@ -117,6 +120,7 @@ class BinOp(ASTNode):
     """
     Example:
         >>> "5 + 2" is equivalent to BinOp(Number(5), BinOperator.ADD, Number(2)).
+        >>> "sqrt(9)" is equivalent to BinOp(Number(9), BinOperator.POWER, Fraction(Number(1), Number(2)))
     """
     left: ASTNode
     operator: BinOperator

@@ -11,7 +11,6 @@ from math_engine.ast_nodes import (
     FunctionType,
     Norm,
     Number,
-    Root,
     UnaryOp,
     UnaryOperator,
     Variable,
@@ -35,13 +34,11 @@ def test_valid_operations():
 
     bin_op = BinOp(n1, BinOperator.ADD, n2)
     frac = Fraction(n1, n2)
-    root = Root(Number(3), Number(6))
     unary = UnaryOp(n1, UnaryOperator.NEGATION)
     func = Function(FunctionType.SIN, [Number(0)])
 
     assert bin_op.operator == "+"
     assert frac.numerator == n1
-    assert root.index == Number(3)
     assert unary.operator == UnaryOperator.NEGATION
     assert func.args == [Number(0)]
 
