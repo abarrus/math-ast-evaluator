@@ -24,7 +24,7 @@ class Parser:
         """
         token = self.current()
         if (token.token_type == expected_type):
-            if self.pos < len(self.tokens):
+            if token.token_type != TokenType.EOF and self.pos < len(self.tokens):
                 self.pos += 1
             return token
         else:
