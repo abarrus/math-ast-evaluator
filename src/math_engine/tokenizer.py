@@ -119,12 +119,3 @@ def tokenize(expr):
 			raise ValueError(f"Unknown token '{expr[pos]}' at position {pos}")
 	tokens.append(EOFToken())
 	return tokens
-
-def main():
-	expr = ""
-	print("q to quit")
-	while expr != "q":
-		expr = input("Expr >>> ")
-		print(tokenize(expr))
-
-#main()

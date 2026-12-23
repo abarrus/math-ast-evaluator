@@ -45,6 +45,9 @@ class Function(ASTNode):
     function_type: FunctionType
     args: list[ASTNode]
 
+    def __repr__(self):
+        return f"{self.function_type}({",".join(map(str, self.args))})"
+
 
 @dataclass
 class Norm(ASTNode):
@@ -55,6 +58,9 @@ class Norm(ASTNode):
         >>> "||x|| is equivalent to Norm(Variable('x'))
     """
     operand: ASTNode
+
+    def __repr__(self):
+        return f"||{self.operand}||"
 
 @dataclass
 class Bars(ASTNode):
@@ -67,6 +73,9 @@ class Bars(ASTNode):
     """
     operand: ASTNode
 
+    def __repr__(self):
+        return f"|{self.operand}|"
+
 # We don't store the value of the variable here, the Evaluator handles that
 @dataclass
 class Variable(ASTNode):
@@ -75,6 +84,9 @@ class Variable(ASTNode):
         >>> "a" is equivalent to Variable('a').
     """
     name: str
+
+    def __repr__(self):
+        return f"{self.name}"
 
 @dataclass
 class Assign(ASTNode):
@@ -85,6 +97,9 @@ class Assign(ASTNode):
     target: Variable
     value: ASTNode
 
+    def __repr__(self):
+        return f"{self.target} = {self.value}"
+
 @dataclass
 class Number(ASTNode):
     """
@@ -92,6 +107,9 @@ class Number(ASTNode):
         >>> "5" is equivalent to Number(5).
     """
     value: int | float
+
+    def __repr__(self):
+        return f"{self.value}"
 
 class BinOperator(StrEnum):
     ADD = '+'
@@ -110,6 +128,9 @@ class BinOp(ASTNode):
     operator: BinOperator
     right: ASTNode
 
+    def __repr__(self):
+        return f"({self.left} {self.operator} {self.right})"
+
 @dataclass
 class Fraction(ASTNode):
     """
@@ -118,6 +139,9 @@ class Fraction(ASTNode):
     """
     numerator: ASTNode
     denominator: ASTNode
+
+    def __repr__(self):
+        return f"({self.numerator} / {self.denominator})"
 
 class UnaryOperator(Enum):
     NEGATION = auto()
@@ -133,6 +157,15 @@ class UnaryOp(ASTNode):
     operand: ASTNode
     operator: UnaryOperator
 
+    def __repr__(self):
+        match operator:
+            case UnaryOperator.NEGATION:
+                return f"-({operand})"
+            case UnaryOperator.FACTORIAL:
+                return f"({operand})!"
+            case UnaryOperator.TRANSPOSE:
+                return f"({operand})^T"
+
 @dataclass
 class Matrix(ASTNode):
     """
@@ -143,3 +176,6 @@ class Matrix(ASTNode):
         >>> "[2,3] is equivalent to Matrix([ Number(2), Number(3) ])
     """
     elements: list[ASTNode]
+
+    def __repr__(self):
+        return f"[{", ".join(map(str, self.elements))}]"
