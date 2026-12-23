@@ -17,7 +17,7 @@ token_matches = [
 		"value_extractor": lambda f: "a"+f[3:] if f[:3] == "arc" else f
 	},
 	{
-		"token_type": TokenType.FUNC,
+		"token_type": TokenType.ROOT,
 		"pattern": re.compile(r"sqrt|cbrt|nthroot")
 	},
 	{
