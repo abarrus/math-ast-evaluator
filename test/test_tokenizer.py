@@ -1,6 +1,6 @@
 import pytest
 
-from math_engine.tokenizer import tokenize, Token
+from math_engine.tokenizer import tokenize, Token, TOKEN_MATCHES
 from math_engine.tokens import TokenType
 
 @pytest.mark.parametrize(
@@ -223,17 +223,17 @@ from math_engine.tokens import TokenType
 	],
 )
 def test_working_expr(expr, expected_tokens):
-	actual_tokens = [(t.token_type, t.val) for t in tokenize(expr)]
+	actual_tokens = [(t.token_type, t.val) for t in tokenize(expr, TOKEN_MATCHES)]
 	assert actual_tokens == expected_tokens + [(TokenType.EOF, None)]
 
 @pytest.mark.parametrize("expr", ["a.c", "4+$", ":"])
 def test_broken_expr(expr):
 	with pytest.raises(ValueError):
-		tokenize(expr)
+		tokenize(expr, TOKEN_MATCHES)
 
 @pytest.mark.parametrize("expr", ["", "     ", "    "])
 def test_empty(expr):
-	tokens = tokenize(expr)
+	tokens = tokenize(expr, TOKEN_MATCHES)
 	assert len(tokens) == 1
 	assert tokens[0].token_type == TokenType.EOF
 	assert tokens[0].val == None

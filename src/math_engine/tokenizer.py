@@ -10,7 +10,7 @@ def parse_number(value):
 # The order matters.
 # For instance, we must check for FUNCTION before VARIABLE,
 # otherwise the c in cos will get counted as its own variable
-token_matches = [
+TOKEN_MATCHES = (
 	{
 		"token_type": TokenType.FUNC,
 		"pattern": re.compile(r"(arc|a)?(cos|sin|tan|csc|sec|cot)"),
@@ -85,9 +85,9 @@ token_matches = [
 		"token_type": TokenType.COMMA,
 		"pattern": re.compile(r",")
 	}
-]
+)
 
-def tokenize(expr):
+def tokenize(expr, token_matches):
 	pos = 0
 	tokens = []
 	

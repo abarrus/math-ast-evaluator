@@ -1,4 +1,4 @@
-from .tokenizer import tokenize
+from .tokenizer import tokenize, TOKEN_MATCHES
 from .parser import Parser
 
 # run this:
@@ -9,7 +9,7 @@ def main():
     print("q to quit")
     while expr != "q":
         expr = input("Expr >>> ")
-        tokens = tokenize(expr)
+        tokens = tokenize(expr, TOKEN_MATCHES)
         print(tokens)
         parser = Parser(tokens)
         parsed = parser.parse_primary()
