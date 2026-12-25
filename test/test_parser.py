@@ -11,6 +11,7 @@ from math_engine.ast_nodes import (
     Norm,
     Number,
     Variable,
+    UnaryOp, UnaryOperator
 )
 from math_engine.parser import Parser
 from math_engine.tokens import EOFToken, Token, TokenType
@@ -121,3 +122,15 @@ def test_parse_primary(tokens, expected_ast):
     # and dataclasses automatically implement __eq__
     # which checks that all fields are equal
     assert parser.parse_primary() == expected_ast
+
+@pytest.mark.parametrize(
+    "tokens,expected_ast",
+    [
+        ([Token(TokenType.NUMBER, 2), Token(TokenType.BANG, "!"), EOFToken()], UnaryOp(Number(2), UnaryOperator.FACTORIAL)),
+        ([Token(TokenType.NUMBER, 2), EOFToken()], Number(2))
+    ]
+)
+def test_parse_postfix(tokens, expected_ast):
+    parser = Parser(tokens, SPECS)
+
+    assert parser.parse_postfix() == expected_ast
