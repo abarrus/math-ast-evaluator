@@ -1,8 +1,9 @@
 from enum import StrEnum
-from .ast_nodes import Function, FunctionType, BinOp, BinOperator, Fraction, Number
+from .ast_nodes import Function, FunctionType, BinOp, BinOperator, Fraction, Number, Constant
 
 TRIG_FUNCS_PATTERN = r"(arc|a)?(cos|sin|tan|csc|sec|cot)"
 ROOT_FUNCS_PATTERN = r"sqrt|cbrt|nthroot"
+LOG_FUNCS_PATTERN = r"ln|log"
 
 TRIG_FUNCS = [
     "sin", "cos", "tan", "csc", "sec", "cot",
@@ -39,6 +40,8 @@ SPECS = {
     "sqrt": FunctionSpec(1, 1, lambda name, args: BinOp(args[0], BinOperator.POWER, Fraction(Number(1), Number(2)))),
     "cbrt": FunctionSpec(1, 1, lambda name, args: BinOp(args[0], BinOperator.POWER, Fraction(Number(1), Number(3)))),
     "nthroot": FunctionSpec(2, 2, lambda name, args: BinOp(args[0], BinOperator.POWER, Fraction(Number(1), args[1]))),
+    "ln": FunctionSpec(1, 1, lambda name, args: Function(FunctionType.LOG, [args[0], Constant("e")])),
+    "log": FunctionSpec(1, 2, lambda name, args: Function(FunctionType(name), args if len(args) == 2 else [args[0], Number(10)])),
 }
 trig_spec = FunctionSpec(1, 1, trig_build)
 for fn_name in TRIG_FUNCS:

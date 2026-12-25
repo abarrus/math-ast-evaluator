@@ -35,6 +35,8 @@ class FunctionType(StrEnum):
     ACSC = 'acsc'
     ASEC = 'asec'
     ACOT = 'acot'
+    
+    LOG = 'log'
 
 @dataclass
 class Function(ASTNode):

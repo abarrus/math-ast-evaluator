@@ -1,6 +1,6 @@
 import re
 from .tokens import Token, TokenType, EOFToken # dot makes it a relative import - path still works in test
-from .specs import TRIG_FUNCS_PATTERN, ROOT_FUNCS_PATTERN
+from .specs import TRIG_FUNCS_PATTERN, ROOT_FUNCS_PATTERN, LOG_FUNCS_PATTERN
 
 def parse_number(value):
 	try:
@@ -14,7 +14,7 @@ def parse_number(value):
 TOKEN_MATCHES = (
 	{
 		"token_type": TokenType.FUNC,
-		"pattern": re.compile(rf"{TRIG_FUNCS_PATTERN}|{ROOT_FUNCS_PATTERN}", re.IGNORECASE),
+		"pattern": re.compile(rf"{TRIG_FUNCS_PATTERN}|{ROOT_FUNCS_PATTERN}|{LOG_FUNCS_PATTERN}", re.IGNORECASE),
 		"value_extractor": str.lower
 	},
 	{
