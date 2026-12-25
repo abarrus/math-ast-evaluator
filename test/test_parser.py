@@ -197,3 +197,28 @@ def test_parse_term_raises(tokens):
 
     with pytest.raises(ValueError):
         parser.parse_term()
+
+@pytest.mark.parametrize(
+    "tokens,expected_ast",
+    [
+        ([Token(TokenType.NUMBER, 5), Token(TokenType.PLUS, "+"), Token(TokenType.NUMBER, 6), Token(TokenType.STAR, "*"), Token(TokenType.NUMBER, 7), EOFToken()], BinOp(Number(5), BinOperator.ADD, BinOp(Number(6), BinOperator.MULTIPLY, Number(7)))),
+        ([Token(TokenType.NUMBER, 5), Token(TokenType.PLUS, "+"), Token(TokenType.NUMBER, 6), Token(TokenType.PLUS, "+"), Token(TokenType.NUMBER, 7), EOFToken()], BinOp(BinOp(Number(5), BinOperator.ADD, Number(6)), BinOperator.ADD, Number(7)))
+    ]
+)
+def test_parse_expression(tokens, expected_ast):
+    parser = Parser(tokens, SPECS)
+
+    assert parser.parse_expression() == expected_ast
+
+@pytest.mark.parametrize(
+    "tokens",
+    [
+        ([Token(TokenType.NUMBER, 2), Token(TokenType.PLUS, "+"), EOFToken()]),
+        ([Token(TokenType.NUMBER, 2), Token(TokenType.PLUS, "+"), Token(TokenType.STAR, "*"), EOFToken()]),
+    ]
+)
+def test_parse_term_raises(tokens):
+    parser = Parser(tokens, SPECS)
+
+    with pytest.raises(ValueError):
+        parser.parse_term()
