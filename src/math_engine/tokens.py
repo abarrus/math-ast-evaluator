@@ -1,4 +1,5 @@
 from enum import Enum, auto
+from dataclasses import dataclass
 
 class TokenType(Enum):
 	CONSTANT = auto() # e.g. pi, e...
@@ -26,6 +27,7 @@ class TokenType(Enum):
 def EOFToken():
 	return Token(TokenType.EOF, None)
 
+@dataclass
 class Token:
 	"""
 	Attributes:
@@ -35,10 +37,8 @@ class Token:
 	Example:
 		>>> token = Token(TokenType.NUMBER, 4)
 	"""
-	def __init__(self, token_type, val):
-		self.token_type = token_type
-		self.val = val
+	token_type: TokenType
+	val: str | int | float
 
-	# TODO delete, for debugging
 	def __repr__(self):
 		return f"Token({self.token_type.name}, {self.val})"
