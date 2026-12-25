@@ -67,7 +67,24 @@ class Parser:
 
     # TODO write this function
     def parse_expression(self):
-        return self.parse_unary()
+        return self.parse_power()
+
+    # Level 4
+    def parse_power(self):
+        node1 = self.parse_unary()
+
+        if self.is_at_token(TokenType.CARET):
+            print("is at caret")
+            self.consume(TokenType.CARET)
+            print(self.current(), self.current() == Token(TokenType.VARIABLE, "T"))
+            if self.current() == Token(TokenType.VARIABLE, "T"):
+                self.consume(TokenType.VARIABLE)
+                return UnaryOp(node1, UnaryOperator.TRANSPOSE)
+            # calling one level below, uncertain if this is the right approach. mess around and find out
+            node2 = self.parse_unary()
+            return BinOp(node1, BinOperator.POWER, node2)
+
+        return node1
 
     # Level 3
     def parse_unary(self):
