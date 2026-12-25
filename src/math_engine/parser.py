@@ -18,6 +18,12 @@ from .ast_nodes import (
 )
 from .specs import FunctionSpec
 
+TERM_SPECS = {
+    TokenType.STAR: lambda node1, node2: BinOp(node1, BinOperator.MULTIPLY, node2),
+    TokenType.SLASH: lambda node1, node2: Fraction(node1, node2),
+    TokenType.MOD: lambda node1, node2: BinOp(node1, BinOperator.MOD, node2)
+}
+
 class Parser:
     def __init__(self, tokens, specs_dict):
         if not isinstance(tokens, list):
@@ -67,7 +73,18 @@ class Parser:
 
     # TODO write this function
     def parse_expression(self):
-        return self.parse_power()
+        return self.parse_term()
+
+    # Level 5
+    def parse_term(self):
+        node = self.parse_power()
+
+        while (token_type := self.current().token_type) in TERM_SPECS:
+            self.consume(token_type)
+            node2 = self.parse_power()
+            node = TERM_SPECS[token_type](node, node2)
+        
+        return node
 
     # Level 4
     def parse_power(self):
