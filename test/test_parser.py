@@ -255,3 +255,23 @@ def test_parse_raises(tokens):
 
     with pytest.raises(ValueError):
         parser.parse()
+
+@pytest.mark.parametrize(
+    "tokens,expected_ast",
+    [
+        # 6a -> 6*a
+        ([Token(TokenType.NUMBER, 6), Token(TokenType.VARIABLE, "a"), EOFToken()], BinOp(Number(6), BinOperator.MULTIPLY, Variable("a"))),
+        # a6 -> a*6
+        ([Token(TokenType.VARIABLE, "a"), Token(TokenType.NUMBER, 6), EOFToken()], BinOp(Variable("a"), BinOperator.MULTIPLY, Number(6))),
+        # a[1,2] -> a*[1,2]
+        ([Token(TokenType.VARIABLE, "a"), Token(TokenType.OPENBRACKET, "["), Token(TokenType.NUMBER, 1), Token(TokenType.COMMA, ","), Token(TokenType.NUMBER, 2), Token(TokenType.CLOSEBRACKET, "]"), EOFToken()], BinOp(Variable("a"), BinOperator.MULTIPLY, Matrix([Number(1), Number(2)]))),
+        # a(5+3) -> a*(5+3)
+        ([Token(TokenType.VARIABLE, "a"), Token(TokenType.OPENPAREN, "("), Token(TokenType.NUMBER, 5), Token(TokenType.PLUS, "+"), Token(TokenType.NUMBER, 3), Token(TokenType.CLOSEPAREN, ")"), EOFToken()], BinOp(Variable("a"), BinOperator.MULTIPLY, BinOp(Number(5), BinOperator.ADD, Number(3)))),
+        # (5+3)a -> (5+3)*a
+        ([Token(TokenType.OPENPAREN, "("), Token(TokenType.NUMBER, 5), Token(TokenType.PLUS, "+"), Token(TokenType.NUMBER, 3), Token(TokenType.CLOSEPAREN, ")"), Token(TokenType.VARIABLE, "a"), EOFToken()], BinOp(BinOp(Number(5), BinOperator.ADD, Number(3)), BinOperator.MULTIPLY, Variable("a")))
+    ]
+)
+def test_implicit_multiplication(tokens, expected_ast):
+    parser = Parser(tokens, SPECS)
+
+    assert parser.parse() == expected_ast
