@@ -275,3 +275,18 @@ def test_implicit_multiplication(tokens, expected_ast):
     parser = Parser(tokens, SPECS)
 
     assert parser.parse() == expected_ast
+
+# we can't allow implicit multiplication for bars because it's ambiguous
+# could have |x+3|y|| and the parser cant tell the bar after 3 is or isnt a closing bar
+@pytest.mark.parametrize(
+    "tokens",
+    [
+        # x|3|
+        ([Token(TokenType.VARIABLE, "x"), Token(TokenType.BAR, "|"), Token(TokenType.NUMBER, 3), Token(TokenType.BAR, "|"), EOFToken()]),
+    ]
+)
+def test_forbidden_implicit_multiplication(tokens):
+    parser = Parser(tokens, SPECS)
+
+    with pytest.raises(ValueError):
+        parser.parse()

@@ -29,6 +29,8 @@ EXPR_OPERATORS = {
     TokenType.MINUS: BinOperator.SUBTRACT
 }
 
+IMP_MUL_STARTS = [ TokenType.VARIABLE, TokenType.NUMBER, TokenType.OPENPAREN, TokenType.OPENBRACKET ]
+
 class Parser:
     def __init__(self, tokens, specs_dict):
         if not isinstance(tokens, list):
@@ -112,13 +114,23 @@ class Parser:
 
     # Level 5
     def parse_term(self):
-        node = self.parse_power()
+        node = self.parse_imp_mult()
 
         while (token_type := self.current().token_type) in TERM_SPECS:
             self.consume(token_type)
-            node2 = self.parse_power()
+            node2 = self.parse_imp_mult()
             node = TERM_SPECS[token_type](node, node2)
         
+        return node
+    
+    # NEW Level 4: Implicit multiplication
+    def parse_imp_mult(self):
+        node = self.parse_power()
+
+        if self.current().token_type in IMP_MUL_STARTS:
+            node2 = self.parse_power()
+            return BinOp(node, BinOperator.MULTIPLY, node2)
+
         return node
 
     # Level 4
