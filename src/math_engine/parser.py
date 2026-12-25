@@ -156,6 +156,7 @@ class Parser:
     def parse_postfix(self):
         node = self.parse_primary()
         if self.is_at_token(TokenType.BANG):
+            self.consume(TokenType.BANG)
             return UnaryOp(node, UnaryOperator.FACTORIAL)
         else:
             return node
