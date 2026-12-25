@@ -67,7 +67,21 @@ class Parser:
 
     # TODO write this function
     def parse_expression(self):
-        return self.parse_postfix()
+        return self.parse_unary()
+
+    # Level 3
+    def parse_unary(self):
+        token = self.current()
+        match token.token_type:
+            case TokenType.MINUS:
+                self.consume(TokenType.MINUS)
+                return UnaryOp(self.parse_postfix(), UnaryOperator.NEGATION)
+            case TokenType.PLUS:
+                # +5 just becomes 5, you know it's positive
+                self.consume(TokenType.PLUS)
+                return self.parse_postfix()
+            case _:
+                return self.parse_postfix()
     
     # Level 2
     def parse_postfix(self):
