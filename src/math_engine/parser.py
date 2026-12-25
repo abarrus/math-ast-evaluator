@@ -76,6 +76,29 @@ class Parser:
     def is_at_token(self, token_type):
         return self.current().token_type == token_type
 
+    # Level 7
+    def parse(self):
+        if self.peek().token_type == TokenType.ASSIGN:
+            try:
+                # and if this parsing returns anything other than a Variable ASTNode
+                # it will throw when we create Assign()
+                var = self.parse_primary()
+            except ValueError:
+                raise ValueError("Only a variable is allowed on the left side of an equals sign.")
+            self.consume(TokenType.ASSIGN)
+            expr = self.parse_expression()
+            # throw if there is anything weird going on AFTER what we've parsed
+            # for example x=y=5
+            # it would only parse x=y
+            # so this sees that at the end there is more invalid items
+            self.consume(TokenType.EOF)
+            return Assign(var, expr)
+        else:
+            expr = self.parse_expression()
+            # throw if there is anything weird going on AFTER what we've parsed
+            self.consume(TokenType.EOF)
+            return expr
+
     # Level 6
     def parse_expression(self):
         node = self.parse_term()

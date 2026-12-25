@@ -13,7 +13,7 @@ def main():
         tokens = tokenize(expr, TOKEN_MATCHES)
         print(tokens)
         parser = Parser(tokens, SPECS)
-        parsed = parser.parse_expression()
+        parsed = parser.parse()
         print(parsed)
 
 main()
