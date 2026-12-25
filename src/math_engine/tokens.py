@@ -10,6 +10,7 @@ class TokenType(Enum):
 	STAR = auto() # *
 	SLASH = auto() # /
 	CARET = auto() # ^
+	MOD = auto() # %
 	BAR = auto() # |
 	DOUBLEBAR = auto() # ||
 	BANG = auto() # !

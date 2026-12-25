@@ -127,6 +127,7 @@ class BinOperator(StrEnum):
     SUBTRACT = '-'
     MULTIPLY = '*'
     POWER = '^'
+    MOD = '%'
 
 @dataclass
 class BinOp(ASTNode):

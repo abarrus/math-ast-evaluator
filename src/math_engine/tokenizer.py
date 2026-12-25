@@ -64,6 +64,10 @@ TOKEN_MATCHES = (
 		"pattern": re.compile(r"\^")
 	},
 	{
+		"token_type": TokenType.MOD,
+		"pattern": re.compile(r"%")
+	},
+	{
 		"token_type": TokenType.BANG,
 		"pattern": re.compile(r"!")
 	},
