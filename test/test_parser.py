@@ -222,3 +222,33 @@ def test_parse_expression_raises(tokens):
 
     with pytest.raises(ValueError):
         parser.parse_expression()
+
+@pytest.mark.parametrize(
+    "tokens,expected_ast",
+    [
+        ([Token(TokenType.VARIABLE, "a"), Token(TokeType.ASSIGN, "="), Token(TokenType.NUMBER, 8), EOFToken()], Assign(Variable("a"), Number(8)))
+        ([Token(TokenType.VARIABLE, "a"), Token(TokeType.ASSIGN, "="), Token(TokenType.NUMBER, 2), Token(TokenType.STAR, "*"), Token(TokenType.NUMBER, 3), Token(TokenType.CARET, "^"), Token(TokenType.VARIABLE, "o"), EOFToken()], Assign(Variable("a"), BinOp(Number(2), BinOperator.MULTIPLY, BinOp(Number(3), BinOperator.POWER, Variable("o")))))
+    ]
+)
+def test_parse(tokens, expected_ast):
+    parser = Parser(tokens, SPECS)
+
+    assert parser.parse() == expected_ast
+
+@pytest.mark.parametrize(
+    "tokens",
+    [
+        # incomplete
+        ([Token(TokenType.VARIABLE, "f"), Token(TokenType.ASSIGN, "="), EOFToken()]),
+        # anything other than one variable on the left side of ASSIGN
+        ([Token(TokenType.NUMBER, 2), Token(TokenType.PLUS, "+"), Token(TokenType.NUMBER, 2), Token(TokenType.ASSIGN, "="), Token(TokenType.VARIABLE, "f"), EOFToken()]),
+        ([Token(TokenType.VARIABLE, "x"), Token(TokenType.VARIABLE, "y"), Token(TokenType.ASSIGN, "="), Token(TokenType.VARIABLE, "f"), EOFToken()]),
+        # multiple equals in an expression
+        ([Token(TokenType.VARIABLE, "a"), Token(TokeType.ASSIGN, "="), Token(TokenType.VARIABLE, "m"), Token(TokeType.ASSIGN, "="), Token(TokenType.NUMBER, 8), EOFToken()])
+    ]
+)
+def test_parse_raises(tokens):
+    parser = Parser(tokens, SPECS)
+
+    with pytest.raises(ValueError):
+        parser.parse()
