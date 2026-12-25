@@ -89,6 +89,17 @@ class Variable(ASTNode):
         return f"{self.name}"
 
 @dataclass
+class Constant(ASTNode):
+    """
+    Example:
+        >>> "pi" is equivalent to Constant('pi').
+    """
+    name: str
+
+    def __repr__(self):
+        return f"{self.name}"
+
+@dataclass
 class Assign(ASTNode):
     """
     Example:

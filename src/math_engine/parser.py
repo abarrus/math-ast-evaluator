@@ -5,6 +5,7 @@ from .ast_nodes import (
     Bars,
     BinOp,
     BinOperator,
+    Constant,
     Fraction,
     Function,
     FunctionType,
@@ -94,6 +95,9 @@ class Parser:
             case TokenType.VARIABLE:
                 self.consume(TokenType.VARIABLE)
                 return Variable(token.val)
+            case TokenType.CONSTANT:
+                self.consume(TokenType.CONSTANT)
+                return Constant(token.val)
             case TokenType.FUNC:
                 return self.parse_call()
             case TokenType.OPENBRACKET:

@@ -20,7 +20,7 @@ class FunctionSpec:
 
     def build(self, name, args):
         if self.accepts(len(args)):
-            return self.build_node(name, args)
+            return self.build_node(name.lower(), args)
         else:
             raise ValueError(f"Expected between {self.min_args} and {self.max_args} for {name}, recieved {len(args)} args")
 

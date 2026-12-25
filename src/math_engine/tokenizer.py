@@ -14,7 +14,13 @@ def parse_number(value):
 TOKEN_MATCHES = (
 	{
 		"token_type": TokenType.FUNC,
-		"pattern": re.compile(rf"{TRIG_FUNCS_PATTERN}|{ROOT_FUNCS_PATTERN}")
+		"pattern": re.compile(rf"{TRIG_FUNCS_PATTERN}|{ROOT_FUNCS_PATTERN}", re.IGNORECASE),
+		"value_extractor": str.lower
+	},
+	{
+		"token_type": TokenType.CONSTANT,
+		"pattern": re.compile(r"pi|e", re.IGNORECASE),
+		"value_extractor": str.lower
 	},
 	{
 		"token_type": TokenType.DOUBLEBAR,

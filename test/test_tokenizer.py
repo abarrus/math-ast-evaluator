@@ -219,6 +219,24 @@ from math_engine.tokens import TokenType
 				(TokenType.VARIABLE, "s"),
 				(TokenType.VARIABLE, "x")
 			]
+		),
+		(
+			"COS",
+			[
+				(TokenType.FUNC, "cos"),
+			]
+		),
+		(
+			"PI",
+			[
+				(TokenType.CONSTANT, "pi"),
+			]
+		),
+		(
+			"e",
+			[
+				(TokenType.CONSTANT, "e"),
+			]
 		)
 	],
 )

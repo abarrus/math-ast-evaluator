@@ -1,6 +1,7 @@
 from enum import Enum, auto
 
 class TokenType(Enum):
+	CONSTANT = auto() # e.g. pi, e...
 	VARIABLE = auto() # e.g. a
 	ASSIGN = auto() # =
 	NUMBER = auto() # e.g. 4 or 3.14
