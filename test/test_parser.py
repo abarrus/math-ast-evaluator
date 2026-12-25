@@ -153,6 +153,8 @@ def test_parse_unary(tokens, expected_ast):
     [
         ([Token(TokenType.NUMBER, 2), Token(TokenType.CARET, "^"), Token(TokenType.DOUBLEBAR, "||"), Token(TokenType.VARIABLE, "k"), Token(TokenType.DOUBLEBAR, "||"), EOFToken()], BinOp(Number(2), BinOperator.POWER, Norm(Variable("k")))),
         ([Token(TokenType.NUMBER, 2), Token(TokenType.CARET, "^"), Token(TokenType.VARIABLE, "T"), EOFToken()], UnaryOp(Number(2), UnaryOperator.TRANSPOSE)),
+        # test multiple carets chained: 2^3^4
+        ([Token(TokenType.NUMBER, 2), Token(TokenType.CARET, "^"), Token(TokenType.NUMBER, 3), Token(TokenType.CARET, "^"), Token(TokenType.NUMBER, 4), EOFToken()], BinOp(BinOp(Number(2), BinOperator.POWER, Number(3)), BinOperator.POWER, Number(4)))
     ]
 )
 def test_parse_power(tokens, expected_ast):
