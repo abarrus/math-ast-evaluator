@@ -181,7 +181,7 @@ class UnaryOp(ASTNode):
             case UnaryOperator.FACTORIAL:
                 return f"({self.operand})!"
             case UnaryOperator.TRANSPOSE:
-                return f"({self.operand})^T"
+                return f"Transpose({self.operand})"
 
 @dataclass
 class Matrix(ASTNode):
