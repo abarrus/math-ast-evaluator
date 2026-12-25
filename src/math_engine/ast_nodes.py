@@ -172,13 +172,13 @@ class UnaryOp(ASTNode):
     operator: UnaryOperator
 
     def __repr__(self):
-        match operator:
+        match self.operator:
             case UnaryOperator.NEGATION:
-                return f"-({operand})"
+                return f"-({self.operand})"
             case UnaryOperator.FACTORIAL:
-                return f"({operand})!"
+                return f"({self.operand})!"
             case UnaryOperator.TRANSPOSE:
-                return f"({operand})^T"
+                return f"({self.operand})^T"
 
 @dataclass
 class Matrix(ASTNode):
