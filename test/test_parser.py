@@ -146,3 +146,28 @@ def test_parse_unary(tokens, expected_ast):
     parser = Parser(tokens, SPECS)
 
     assert parser.parse_unary() == expected_ast
+
+@pytest.mark.parametrize(
+    "tokens,expected_ast",
+    [
+        ([Token(TokenType.NUMBER, 2), Token(TokenType.CARET, "^"), Token(TokenType.DOUBLEBAR, "||"), Token(TokenType.VARIABLE, "k"), Token(TokenType.DOUBLEBAR, "||"), EOFToken()], BinOp(Number(2), BinOperator.POWER, Norm(Variable("k")))),
+        ([Token(TokenType.NUMBER, 2), Token(TokenType.CARET, "^"), Token(TokenType.VARIABLE, "T"), EOFToken()], UnaryOp(Number(2), UnaryOperator.TRANSPOSE)),
+    ]
+)
+def test_parse_power(tokens, expected_ast):
+    parser = Parser(tokens, SPECS)
+
+    assert parser.parse_power() == expected_ast
+
+@pytest.mark.parametrize(
+    "tokens",
+    [
+        ([Token(TokenType.NUMBER, 2), Token(TokenType.CARET, "^"), EOFToken()]),
+        ([Token(TokenType.NUMBER, 2), Token(TokenType.CARET, "^"), Token(TokenType.PLUS, "+"), EOFToken()]),
+    ]
+)
+def test_parse_power_raises(tokens):
+    parser = Parser(tokens, SPECS)
+
+    with pytest.raises("ValueError"):
+        parser.parse_power()
