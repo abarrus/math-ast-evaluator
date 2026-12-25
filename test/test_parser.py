@@ -169,5 +169,5 @@ def test_parse_power(tokens, expected_ast):
 def test_parse_power_raises(tokens):
     parser = Parser(tokens, SPECS)
 
-    with pytest.raises("ValueError"):
+    with pytest.raises(ValueError):
         parser.parse_power()
