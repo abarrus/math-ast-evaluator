@@ -124,6 +124,7 @@ class Number(ASTNode):
     def __repr__(self):
         return f"{self.value}"
 
+# Binary Operator
 class BinOperator(StrEnum):
     ADD = '+'
     SUBTRACT = '-'
@@ -131,6 +132,7 @@ class BinOperator(StrEnum):
     POWER = '^'
     MOD = '%'
 
+# Binary Operation
 @dataclass
 class BinOp(ASTNode):
     """
@@ -162,6 +164,7 @@ class UnaryOperator(Enum):
     FACTORIAL = auto()
     TRANSPOSE = auto()
 
+# Unary Operation
 @dataclass
 class UnaryOp(ASTNode):
     """
