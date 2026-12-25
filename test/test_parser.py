@@ -1,6 +1,24 @@
 import pytest
+
+from math_engine.ast_nodes import (
+    Bars,
+    BinOp,
+    BinOperator,
+    Fraction,
+    Function,
+    FunctionType,
+    Matrix,
+    Norm,
+    Number,
+    Variable,
+)
 from math_engine.parser import Parser
-from math_engine.tokens import Token, TokenType, EOFToken
+from math_engine.tokens import EOFToken, Token, TokenType
+from math_engine.specs import SPECS
+
+OPENPAREN = Token(TokenType.OPENPAREN, "(")
+CLOSEPAREN = Token(TokenType.CLOSEPAREN, "(")
+COMMA = Token(TokenType.COMMA, ",")
 
 def test_improper_init():
     with pytest.raises(TypeError):
@@ -10,8 +28,8 @@ def test_improper_init():
         Parser(["a list", "but not make of Tokens"])
 
 def test_current_and_peek_without_mutating_pos():
-    tokens = [Token(TokenType.NUMBER, "1"), Token(TokenType.PLUS, "+"), EOFToken()]
-    parser = Parser(tokens)
+    tokens = [Token(TokenType.NUMBER, 1), Token(TokenType.PLUS, "+"), EOFToken()]
+    parser = Parser(tokens, SPECS)
 
     assert parser.current() == tokens[0]
     assert parser.peek() == tokens[1]
@@ -21,7 +39,7 @@ def test_current_and_peek_without_mutating_pos():
 def test_consume_advances_and_returns_consumed_token():
     t1 = Token(TokenType.NUMBER, 2)
     t2 = EOFToken()
-    parser = Parser([t1, t2])
+    parser = Parser([t1, t2], SPECS)
 
     consumed = parser.consume(TokenType.NUMBER)
 
@@ -33,7 +51,7 @@ def test_consume_advances_and_returns_consumed_token():
 def test_consume_eof_at_end_does_not_overflow_or_return_previous_token():
     t1 = Token(TokenType.NUMBER, 5)
     eof = EOFToken()
-    parser = Parser([t1, eof])
+    parser = Parser([t1, eof], SPECS)
 
     parser.consume(TokenType.NUMBER)
     consumed_eof = parser.consume(TokenType.EOF)
@@ -44,7 +62,7 @@ def test_consume_eof_at_end_does_not_overflow_or_return_previous_token():
 
 
 def test_consume_empty_tokens_returns_eof_token():
-    parser = Parser([])
+    parser = Parser([], SPECS)
 
     consumed = parser.consume(TokenType.EOF)
 
@@ -54,7 +72,7 @@ def test_consume_empty_tokens_returns_eof_token():
 
 
 def test_peek_past_end_returns_eof_token():
-    parser = Parser([Token(TokenType.NUMBER, "9")])
+    parser = Parser([Token(TokenType.NUMBER, 9)], SPECS)
 
     next_tok = parser.peek()
 
@@ -65,12 +83,41 @@ def test_peek_past_end_returns_eof_token():
 @pytest.mark.parametrize(
     "tokens,expected",
     [
-        ([Token(TokenType.NUMBER, "1"), EOFToken()], TokenType.PLUS),
+        ([Token(TokenType.NUMBER, 1), EOFToken()], TokenType.PLUS),
         ([], TokenType.NUMBER),
     ],
 )
 def test_consume_mismatch_raises(tokens, expected):
-    parser = Parser(tokens)
+    parser = Parser(tokens, SPECS)
 
     with pytest.raises(ValueError):
         parser.consume(expected)
+
+@pytest.mark.parametrize(
+    "tokens,expected_ast",
+    [
+        ([Token(TokenType.NUMBER, 1), EOFToken()], Number(1)),
+        ([Token(TokenType.VARIABLE, "x"), EOFToken()], Variable("x")),
+
+        ([Token(TokenType.FUNC, "sin"), OPENPAREN, Token(TokenType.NUMBER, 1), CLOSEPAREN, EOFToken()], Function(FunctionType.SIN, [Number(1)])),
+        # Both arccos and acos Tokens should turn to FunctionType.ACOS
+        ([Token(TokenType.FUNC, "arccos"), OPENPAREN, Token(TokenType.VARIABLE, "m"), CLOSEPAREN, EOFToken()], Function(FunctionType.ACOS, [Variable("m")])),
+        ([Token(TokenType.FUNC, "acos"), OPENPAREN, Token(TokenType.VARIABLE, "m"), CLOSEPAREN, EOFToken()], Function(FunctionType.ACOS, [Variable("m")])),
+
+        # test sqrt, cbrt, and nthroot
+        ([Token(TokenType.FUNC, "sqrt"), OPENPAREN, Token(TokenType.NUMBER, 9), CLOSEPAREN, EOFToken()], BinOp(Number(9), BinOperator.POWER, Fraction(Number(1), Number(2)))),
+        ([Token(TokenType.FUNC, "cbrt"), OPENPAREN, Token(TokenType.NUMBER, 9), CLOSEPAREN, EOFToken()], BinOp(Number(9), BinOperator.POWER, Fraction(Number(1), Number(3)))),
+        ([Token(TokenType.FUNC, "nthroot"), OPENPAREN, Token(TokenType.NUMBER, 9), COMMA, Token(TokenType.NUMBER, 50), CLOSEPAREN, EOFToken()], BinOp(Number(9), BinOperator.POWER, Fraction(Number(1), Number(50)))),
+
+        # tests matrix and bars at once
+        ([Token(TokenType.OPENBRACKET, "["), Token(TokenType.NUMBER, 1), COMMA, Token(TokenType.BAR, "|"), Token(TokenType.NUMBER, 3), Token(TokenType.BAR, "|"), Token(TokenType.CLOSEBRACKET, "]"), EOFToken()], Matrix([Number(1), Bars(Number(3))]))
+    ],
+)
+def test_parse_primary(tokens, expected_ast):
+    parser = Parser(tokens, SPECS)
+
+    # I can do this
+    # since my ASTNodes are all dataclasses
+    # and dataclasses automatically implement __eq__
+    # which checks that all fields are equal
+    assert parser.parse_primary() == expected_ast
