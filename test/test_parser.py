@@ -171,3 +171,29 @@ def test_parse_power_raises(tokens):
 
     with pytest.raises(ValueError):
         parser.parse_power()
+
+@pytest.mark.parametrize(
+    "tokens,expected_ast",
+    [
+        ([Token(TokenType.NUMBER, 2), Token(TokenType.STAR, "*"), Token(TokenType.NUMBER, 3), Token(TokenType.CARET, "^"), Token(TokenType.VARIABLE, "o"), EOFToken()], BinOp(Number(2), BinOperator.ADD, BinOp(Number(3), BinOperator.POWER, Variable("o")))),
+        ([Token(TokenType.NUMBER, 2), Token(TokenType.SLASH, "/"), Token(TokenType.NUMBER, 3), Token(TokenType.CARET, "^"), Token(TokenType.VARIABLE, "o"), EOFToken()], Fraction(Number(2), BinOp(Number(3), BinOperator.POWER, Variable("o")))),
+        ([Token(TokenType.NUMBER, 2), Token(TokenType.MOD, "%"), Token(TokenType.NUMBER, 3), Token(TokenType.CARET, "^"), Token(TokenType.VARIABLE, "o"), EOFToken()], BinOp(Number(2), BinOperator.MOD, BinOp(Number(3), BinOperator.POWER, Variable("o")))),
+    ]
+)
+def test_parse_term(tokens, expected_ast):
+    parser = Parser(tokens, SPECS)
+
+    assert parser.parse_term() == expected_ast
+
+@pytest.mark.parametrize(
+    "tokens",
+    [
+        ([Token(TokenType.NUMBER, 2), Token(TokenType.STAR, "*"), EOFToken()]),
+        ([Token(TokenType.NUMBER, 2), Token(TokenType.CARET, "%"), Token(TokenType.PLUS, "%"), EOFToken()]),
+    ]
+)
+def test_parse_term_raises(tokens):
+    parser = Parser(tokens, SPECS)
+
+    with pytest.raises(ValueError):
+        parser.parse_term()
