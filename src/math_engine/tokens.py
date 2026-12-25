@@ -12,8 +12,8 @@ class TokenType(Enum):
 	BAR = auto() # |
 	DOUBLEBAR = auto() # ||
 	BANG = auto() # !
-	FUNC = auto() # e.g. cos or sin
-	ROOT = auto() # i.e. sqrt, cbrt, nthroot
+	# anything with arguments in parentheses. e.g. cos, sin, sqrt
+	FUNC = auto()
 	OPENPAREN = auto() # (
 	CLOSEPAREN = auto() # )
 	OPENBRACKET = auto() # [

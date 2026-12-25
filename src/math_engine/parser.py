@@ -15,24 +15,23 @@ from .ast_nodes import (
     Variable,
     Matrix,
 )
-from .specs import FUNCTION_SPECS, ROOT_SPECS
-
-# arity is how many arguments a function takes
-def validate_arity(name, args, specs):
-    if len(args) < specs.min_args:
-        raise ValueError(f"Expected at least {specs.min_args} arguments for {name}, only received {len(args)}")
-    if len(args) > specs.max_args:
-        raise ValueError(f"Expected at most {specs.max_args} arguments for {name}, received {len(args)}")
+from .specs import FunctionSpec
 
 class Parser:
-    def __init__(self, tokens):
+    def __init__(self, tokens, specs_dict):
         if not isinstance(tokens, list):
             raise TypeError("tokens must be a list.")
         for token in tokens:
             if not isinstance(token, Token):
                 raise TypeError("all items in tokens must be an instance of Token")
+        if not isinstance(specs_dict, dict):
+            raise TypeError("specs_dict must be a dictionary.")
+        for spec in specs_dict.values():
+            if not isinstance(spec, FunctionSpec):
+                raise TypeError("all items in specs_dict must be instances of FunctionSpec")
         self.tokens = tokens
         self.pos = 0
+        self.specs_dict = specs_dict
 
     def current(self):
         """
@@ -75,17 +74,11 @@ class Parser:
         self.consume(close_type)
         return args
 
-    def parse_call(self, token_type, specs_dict, get_key=str.lower):
-        """
-        token_type (TokenType): e.g. TokenType.FUNC or TokenType.ROOT
-        specs (dict[str, FunctionSpec]): A dictionary containing all the different possible values for that tokentype, e.g. sin cos, ... and their specs (min/max params)
-        """
-        func_type = self.consume(token_type).val
-        key = get_key(func_type)
+    def parse_call(self):
+        func_name = self.consume(TokenType.FUNC).val
         args = self.parse_args(TokenType.OPENPAREN, TokenType.CLOSEPAREN)
-        specs: FunctionSpec = specs_dict[key]
-        validate_arity(func_type, args, specs)
-        return (key, args)
+        specs: FunctionSpec = self.specs_dict[func_name]
+        return specs.build(func_name, args)
 
     # TODO write this function
     def parse_expression(self):
@@ -102,20 +95,7 @@ class Parser:
                 self.consume(TokenType.VARIABLE)
                 return Variable(token.val)
             case TokenType.FUNC:
-                (func_type, args) = self.parse_call(TokenType.FUNC, FUNCTION_SPECS, lambda s: FunctionType(s))
-                return Function(func_type, args)
-            case TokenType.ROOT:
-                (root_name, args) = self.parse_call(TokenType.ROOT, ROOT_SPECS)
-                match root_name:
-                    case "sqrt":
-                        radicand, index = args[0], Number(2)
-                    case "cbrt":
-                        radicand, index = args[0], Number(3)
-                    case "nthroot":
-                        radicand, index = args[0], args[1]
-                    case _:
-                        raise ValueError(f"Unsupported root: {root_name}")
-                return BinOp(radicand, BinOperator.POWER, Fraction(Number(1), index))
+                return self.parse_call()
             case TokenType.OPENBRACKET:
                 elements = self.parse_args(TokenType.OPENBRACKET, TokenType.CLOSEBRACKET)
                 return Matrix(elements)
