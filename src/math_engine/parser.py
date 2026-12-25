@@ -24,6 +24,11 @@ TERM_SPECS = {
     TokenType.MOD: lambda node1, node2: BinOp(node1, BinOperator.MOD, node2)
 }
 
+EXPR_OPERATORS = {
+    TokenType.PLUS: BinOperator.ADD,
+    TokenType.MINUS: BinOperator.SUBTRACT
+}
+
 class Parser:
     def __init__(self, tokens, specs_dict):
         if not isinstance(tokens, list):
@@ -71,9 +76,16 @@ class Parser:
     def is_at_token(self, token_type):
         return self.current().token_type == token_type
 
-    # TODO write this function
+    # Level 6
     def parse_expression(self):
-        return self.parse_term()
+        node = self.parse_term()
+
+        while (token_type := self.current().token_type) in EXPR_OPERATORS:
+            self.consume(token_type)
+            node2 = self.parse_term()
+            node = BinOp(node, EXPR_OPERATORS[token_type], node2)
+        
+        return node
 
     # Level 5
     def parse_term(self):
