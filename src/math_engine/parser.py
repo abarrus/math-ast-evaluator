@@ -106,6 +106,11 @@ class Parser:
                 operand = self.parse_expression()
                 self.consume(TokenType.BAR)
                 return Bars(operand)
+            case TokenType.OPENPAREN:
+                self.consume(TokenType.OPENPAREN)
+                node = self.parse_expression()
+                self.consume(TokenType.CLOSEPAREN)
+                return node
             case _:
                 raise ValueError(f"Unexpected token type at token {self.pos}: {token.token_type}")
     
