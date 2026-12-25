@@ -65,26 +65,19 @@ class Parser:
     def is_at_token(self, token_type):
         return self.current().token_type == token_type
 
-    def parse_args(self, open_type, close_type):
-        self.consume(open_type)
-        args = []
-        while not self.is_at_token(close_type):
-            args.append(self.parse_expression())
-            if not self.is_at_token(close_type):
-                self.consume(TokenType.COMMA)
-        self.consume(close_type)
-        return args
-
-    def parse_call(self):
-        func_name = self.consume(TokenType.FUNC).val
-        args = self.parse_args(TokenType.OPENPAREN, TokenType.CLOSEPAREN)
-        specs: FunctionSpec = self.specs_dict[func_name]
-        return specs.build(func_name, args)
-
     # TODO write this function
     def parse_expression(self):
-        return self.parse_primary()
+        return self.parse_postfix()
+    
+    # Level 2
+    def parse_postfix(self):
+        node = self.parse_primary()
+        if self.is_at_token(TokenType.BANG):
+            return UnaryOp(node, UnaryOperator.FACTORIAL)
+        else:
+            return node
 
+    # Level 1
     def parse_primary(self):
         token = self.current()
 
@@ -115,3 +108,21 @@ class Parser:
                 return Bars(operand)
             case _:
                 raise ValueError(f"Unexpected token type at token {self.pos}: {token.token_type}")
+    
+    # Level 0
+    def parse_args(self, open_type, close_type):
+        self.consume(open_type)
+        args = []
+        while not self.is_at_token(close_type):
+            args.append(self.parse_expression())
+            if not self.is_at_token(close_type):
+                self.consume(TokenType.COMMA)
+        self.consume(close_type)
+        return args
+
+    # Level 0
+    def parse_call(self):
+        func_name = self.consume(TokenType.FUNC).val
+        args = self.parse_args(TokenType.OPENPAREN, TokenType.CLOSEPAREN)
+        specs: FunctionSpec = self.specs_dict[func_name]
+        return specs.build(func_name, args)
