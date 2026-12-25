@@ -134,3 +134,15 @@ def test_parse_postfix(tokens, expected_ast):
     parser = Parser(tokens, SPECS)
 
     assert parser.parse_postfix() == expected_ast
+
+@pytest.mark.parametrize(
+    "tokens,expected_ast",
+    [
+        ([Token(TokenType.MINUS, "-"), Token(TokenType.NUMBER, 2), EOFToken()], UnaryOp(Number(2), UnaryOperator.NEGATION)),
+        ([Token(TokenType.PLUS, "+"), Token(TokenType.NUMBER, 2), EOFToken()], Number(2)),
+    ]
+)
+def test_parse_unary(tokens, expected_ast):
+    parser = Parser(tokens, SPECS)
+
+    assert parser.parse_unary() == expected_ast
