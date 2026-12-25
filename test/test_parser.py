@@ -217,8 +217,8 @@ def test_parse_expression(tokens, expected_ast):
         ([Token(TokenType.NUMBER, 2), Token(TokenType.PLUS, "+"), Token(TokenType.STAR, "*"), EOFToken()]),
     ]
 )
-def test_parse_term_raises(tokens):
+def test_parse_expression_raises(tokens):
     parser = Parser(tokens, SPECS)
 
     with pytest.raises(ValueError):
-        parser.parse_term()
+        parser.parse_expression()
