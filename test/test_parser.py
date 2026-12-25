@@ -175,7 +175,7 @@ def test_parse_power_raises(tokens):
 @pytest.mark.parametrize(
     "tokens,expected_ast",
     [
-        ([Token(TokenType.NUMBER, 2), Token(TokenType.STAR, "*"), Token(TokenType.NUMBER, 3), Token(TokenType.CARET, "^"), Token(TokenType.VARIABLE, "o"), EOFToken()], BinOp(Number(2), BinOperator.ADD, BinOp(Number(3), BinOperator.POWER, Variable("o")))),
+        ([Token(TokenType.NUMBER, 2), Token(TokenType.STAR, "*"), Token(TokenType.NUMBER, 3), Token(TokenType.CARET, "^"), Token(TokenType.VARIABLE, "o"), EOFToken()], BinOp(Number(2), BinOperator.MULTIPLY, BinOp(Number(3), BinOperator.POWER, Variable("o")))),
         ([Token(TokenType.NUMBER, 2), Token(TokenType.SLASH, "/"), Token(TokenType.NUMBER, 3), Token(TokenType.CARET, "^"), Token(TokenType.VARIABLE, "o"), EOFToken()], Fraction(Number(2), BinOp(Number(3), BinOperator.POWER, Variable("o")))),
         ([Token(TokenType.NUMBER, 2), Token(TokenType.MOD, "%"), Token(TokenType.NUMBER, 3), Token(TokenType.CARET, "^"), Token(TokenType.VARIABLE, "o"), EOFToken()], BinOp(Number(2), BinOperator.MOD, BinOp(Number(3), BinOperator.POWER, Variable("o")))),
     ]
