@@ -144,11 +144,12 @@ class Parser:
         match token.token_type:
             case TokenType.MINUS:
                 self.consume(TokenType.MINUS)
-                return UnaryOp(self.parse_postfix(), UnaryOperator.NEGATION)
+                # calls itself again so you can chain as many +'s and -'s as you want
+                return UnaryOp(self.parse_unary(), UnaryOperator.NEGATION)
             case TokenType.PLUS:
                 # +5 just becomes 5, you know it's positive
                 self.consume(TokenType.PLUS)
-                return self.parse_postfix()
+                return self.parse_unary()
             case _:
                 return self.parse_postfix()
     
