@@ -126,9 +126,7 @@ class Parser:
         node = self.parse_unary()
 
         while self.is_at_token(TokenType.CARET):
-            print("is at caret")
             self.consume(TokenType.CARET)
-            print(self.current(), self.current() == Token(TokenType.VARIABLE, "T"))
             if self.current() == Token(TokenType.VARIABLE, "T"):
                 self.consume(TokenType.VARIABLE)
                 node = UnaryOp(node, UnaryOperator.TRANSPOSE)
