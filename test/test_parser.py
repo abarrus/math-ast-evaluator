@@ -122,7 +122,7 @@ def test_parse_primary(tokens, expected_ast):
     # since my ASTNodes are all dataclasses
     # and dataclasses automatically implement __eq__
     # which checks that all fields are equal
-    assert parser.parse_primary() == expected_ast
+    assert parser.parse() == expected_ast
 
 @pytest.mark.parametrize(
     "tokens,expected_ast",
@@ -134,7 +134,7 @@ def test_parse_primary(tokens, expected_ast):
 def test_parse_postfix(tokens, expected_ast):
     parser = Parser(tokens, SPECS)
 
-    assert parser.parse_postfix() == expected_ast
+    assert parser.parse() == expected_ast
 
 @pytest.mark.parametrize(
     "tokens,expected_ast",
@@ -146,7 +146,7 @@ def test_parse_postfix(tokens, expected_ast):
 def test_parse_unary(tokens, expected_ast):
     parser = Parser(tokens, SPECS)
 
-    assert parser.parse_unary() == expected_ast
+    assert parser.parse() == expected_ast
 
 @pytest.mark.parametrize(
     "tokens,expected_ast",
@@ -158,7 +158,7 @@ def test_parse_unary(tokens, expected_ast):
 def test_parse_power(tokens, expected_ast):
     parser = Parser(tokens, SPECS)
 
-    assert parser.parse_power() == expected_ast
+    assert parser.parse() == expected_ast
 
 @pytest.mark.parametrize(
     "tokens",
@@ -171,7 +171,7 @@ def test_parse_power_raises(tokens):
     parser = Parser(tokens, SPECS)
 
     with pytest.raises(ValueError):
-        parser.parse_power()
+        parser.parse()
 
 @pytest.mark.parametrize(
     "tokens,expected_ast",
@@ -184,7 +184,7 @@ def test_parse_power_raises(tokens):
 def test_parse_term(tokens, expected_ast):
     parser = Parser(tokens, SPECS)
 
-    assert parser.parse_term() == expected_ast
+    assert parser.parse() == expected_ast
 
 @pytest.mark.parametrize(
     "tokens",
@@ -197,7 +197,7 @@ def test_parse_term_raises(tokens):
     parser = Parser(tokens, SPECS)
 
     with pytest.raises(ValueError):
-        parser.parse_term()
+        parser.parse()
 
 @pytest.mark.parametrize(
     "tokens,expected_ast",
@@ -209,7 +209,7 @@ def test_parse_term_raises(tokens):
 def test_parse_expression(tokens, expected_ast):
     parser = Parser(tokens, SPECS)
 
-    assert parser.parse_expression() == expected_ast
+    assert parser.parse() == expected_ast
 
 @pytest.mark.parametrize(
     "tokens",
@@ -222,7 +222,7 @@ def test_parse_expression_raises(tokens):
     parser = Parser(tokens, SPECS)
 
     with pytest.raises(ValueError):
-        parser.parse_expression()
+        parser.parse()
 
 @pytest.mark.parametrize(
     "tokens,expected_ast",
