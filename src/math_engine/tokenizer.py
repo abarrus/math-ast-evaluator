@@ -32,7 +32,7 @@ TOKEN_MATCHES = (
 	},
 	{
 		"token_type": TokenType.VARIABLE,
-		"pattern": re.compile(r"[a-zA-Z]")
+		"pattern": re.compile(r"[a-zA-Z](_[a-zA-Z0-9]+)?")
 	},
 	{
 		"token_type": TokenType.ASSIGN,
