@@ -78,7 +78,7 @@ class Parser:
     def is_at_token(self, token_type):
         return self.current().token_type == token_type
 
-    # Level 7
+    # Level 8
     def parse(self):
         if self.current().token_type == TokenType.EOF:
             return None
@@ -104,7 +104,7 @@ class Parser:
             self.consume(TokenType.EOF)
             return expr
 
-    # Level 6
+    # Level 7
     def parse_expression(self):
         node = self.parse_term()
 
@@ -115,7 +115,7 @@ class Parser:
         
         return node
 
-    # Level 5
+    # Level 6
     def parse_term(self):
         node = self.parse_imp_mult()
 
@@ -126,7 +126,7 @@ class Parser:
         
         return node
     
-    # NEW Level 4: Implicit multiplication
+    # Level 5: Implicit multiplication
     def parse_imp_mult(self):
         node = self.parse_power()
 
