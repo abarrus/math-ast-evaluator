@@ -1,6 +1,6 @@
 import pytest
 
-from math_engine.tokenizer import tokenize, Token
+from math_engine.tokenizer import tokenize, Token, TOKEN_MATCHES
 from math_engine.tokens import TokenType
 
 @pytest.mark.parametrize(
@@ -103,32 +103,32 @@ from math_engine.tokens import TokenType
 		(
 			"arcsin(u) + arccos(u) + arctan(u) + arccsc(u) + arcsec(u) + arccot(u)",
 			[
-				(TokenType.FUNC, "asin"),
+				(TokenType.FUNC, "arcsin"),
 				(TokenType.OPENPAREN, "("),
 				(TokenType.VARIABLE, "u"),
 				(TokenType.CLOSEPAREN, ")"),
 				(TokenType.PLUS, "+"),
-				(TokenType.FUNC, "acos"),
+				(TokenType.FUNC, "arccos"),
 				(TokenType.OPENPAREN, "("),
 				(TokenType.VARIABLE, "u"),
 				(TokenType.CLOSEPAREN, ")"),
 				(TokenType.PLUS, "+"),
-				(TokenType.FUNC, "atan"),
+				(TokenType.FUNC, "arctan"),
 				(TokenType.OPENPAREN, "("),
 				(TokenType.VARIABLE, "u"),
 				(TokenType.CLOSEPAREN, ")"),
 				(TokenType.PLUS, "+"),
-				(TokenType.FUNC, "acsc"),
+				(TokenType.FUNC, "arccsc"),
 				(TokenType.OPENPAREN, "("),
 				(TokenType.VARIABLE, "u"),
 				(TokenType.CLOSEPAREN, ")"),
 				(TokenType.PLUS, "+"),
-				(TokenType.FUNC, "asec"),
+				(TokenType.FUNC, "arcsec"),
 				(TokenType.OPENPAREN, "("),
 				(TokenType.VARIABLE, "u"),
 				(TokenType.CLOSEPAREN, ")"),
 				(TokenType.PLUS, "+"),
-				(TokenType.FUNC, "acot"),
+				(TokenType.FUNC, "arccot"),
 				(TokenType.OPENPAREN, "("),
 				(TokenType.VARIABLE, "u"),
 				(TokenType.CLOSEPAREN, ")"),
@@ -219,21 +219,39 @@ from math_engine.tokens import TokenType
 				(TokenType.VARIABLE, "s"),
 				(TokenType.VARIABLE, "x")
 			]
+		),
+		(
+			"COS",
+			[
+				(TokenType.FUNC, "cos"),
+			]
+		),
+		(
+			"PI",
+			[
+				(TokenType.CONSTANT, "pi"),
+			]
+		),
+		(
+			"e",
+			[
+				(TokenType.CONSTANT, "e"),
+			]
 		)
 	],
 )
 def test_working_expr(expr, expected_tokens):
-	actual_tokens = [(t.token_type, t.val) for t in tokenize(expr)]
+	actual_tokens = [(t.token_type, t.val) for t in tokenize(expr, TOKEN_MATCHES)]
 	assert actual_tokens == expected_tokens + [(TokenType.EOF, None)]
 
 @pytest.mark.parametrize("expr", ["a.c", "4+$", ":"])
 def test_broken_expr(expr):
 	with pytest.raises(ValueError):
-		tokenize(expr)
+		tokenize(expr, TOKEN_MATCHES)
 
 @pytest.mark.parametrize("expr", ["", "     ", "    "])
 def test_empty(expr):
-	tokens = tokenize(expr)
+	tokens = tokenize(expr, TOKEN_MATCHES)
 	assert len(tokens) == 1
 	assert tokens[0].token_type == TokenType.EOF
 	assert tokens[0].val == None

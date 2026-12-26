@@ -1,5 +1,6 @@
 import re
-from .tokens import Token, TokenType # dot makes it a relative import - path still works in test
+from .tokens import Token, TokenType, EOFToken # dot makes it a relative import - path still works in test
+from .specs import TRIG_FUNCS_PATTERN, ROOT_FUNCS_PATTERN, LOG_FUNCS_PATTERN
 
 def parse_number(value):
 	try:
@@ -10,15 +11,16 @@ def parse_number(value):
 # The order matters.
 # For instance, we must check for FUNCTION before VARIABLE,
 # otherwise the c in cos will get counted as its own variable
-token_matches = [
+TOKEN_MATCHES = (
 	{
 		"token_type": TokenType.FUNC,
-		"pattern": re.compile(r"(arc|a)?(cos|sin|tan|csc|sec|cot)"),
-		"value_extractor": lambda f: "a"+f[3:] if f[:3] == "arc" else f
+		"pattern": re.compile(rf"{TRIG_FUNCS_PATTERN}|{ROOT_FUNCS_PATTERN}|{LOG_FUNCS_PATTERN}", re.IGNORECASE),
+		"value_extractor": str.lower
 	},
 	{
-		"token_type": TokenType.FUNC,
-		"pattern": re.compile(r"sqrt|cbrt|nthroot")
+		"token_type": TokenType.CONSTANT,
+		"pattern": re.compile(r"pi|e", re.IGNORECASE),
+		"value_extractor": str.lower
 	},
 	{
 		"token_type": TokenType.DOUBLEBAR,
@@ -62,6 +64,10 @@ token_matches = [
 		"pattern": re.compile(r"\^")
 	},
 	{
+		"token_type": TokenType.MOD,
+		"pattern": re.compile(r"%")
+	},
+	{
 		"token_type": TokenType.BANG,
 		"pattern": re.compile(r"!")
 	},
@@ -85,9 +91,9 @@ token_matches = [
 		"token_type": TokenType.COMMA,
 		"pattern": re.compile(r",")
 	}
-]
+)
 
-def tokenize(expr):
+def tokenize(expr, token_matches):
 	pos = 0
 	tokens = []
 	
@@ -117,14 +123,5 @@ def tokenize(expr):
 
 		if not valid_token_found:
 			raise ValueError(f"Unknown token '{expr[pos]}' at position {pos}")
-	tokens.append(Token(TokenType.EOF, None))
+	tokens.append(EOFToken())
 	return tokens
-
-def main():
-	expr = ""
-	print("q to quit")
-	while expr != "q":
-		expr = input("Expr >>> ")
-		print(tokenize(expr))
-
-#main()
