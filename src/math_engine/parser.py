@@ -29,7 +29,7 @@ EXPR_OPERATORS = {
     TokenType.MINUS: BinOperator.SUBTRACT
 }
 
-IMP_MUL_STARTS = [ TokenType.VARIABLE, TokenType.NUMBER, TokenType.OPENPAREN, TokenType.OPENBRACKET ]
+IMP_MUL_STARTS = [ TokenType.VARIABLE, TokenType.NUMBER, TokenType.OPENPAREN, TokenType.OPENBRACKET, TokenType.CONSTANT, TokenType.FUNC ]
 
 class Parser:
     def __init__(self, tokens, specs_dict):
@@ -80,6 +80,9 @@ class Parser:
 
     # Level 7
     def parse(self):
+        if self.current().token_type == TokenType.EOF:
+            return None
+
         if self.peek().token_type == TokenType.ASSIGN:
             try:
                 # and if this parsing returns anything other than a Variable ASTNode
@@ -127,9 +130,9 @@ class Parser:
     def parse_imp_mult(self):
         node = self.parse_power()
 
-        if self.current().token_type in IMP_MUL_STARTS:
+        while self.current().token_type in IMP_MUL_STARTS:
             node2 = self.parse_power()
-            return BinOp(node, BinOperator.MULTIPLY, node2)
+            node = BinOp(node, BinOperator.MULTIPLY, node2)
 
         return node
 

@@ -268,7 +268,9 @@ def test_parse_raises(tokens):
         # a(5+3) -> a*(5+3)
         ([Token(TokenType.VARIABLE, "a"), Token(TokenType.OPENPAREN, "("), Token(TokenType.NUMBER, 5), Token(TokenType.PLUS, "+"), Token(TokenType.NUMBER, 3), Token(TokenType.CLOSEPAREN, ")"), EOFToken()], BinOp(Variable("a"), BinOperator.MULTIPLY, BinOp(Number(5), BinOperator.ADD, Number(3)))),
         # (5+3)a -> (5+3)*a
-        ([Token(TokenType.OPENPAREN, "("), Token(TokenType.NUMBER, 5), Token(TokenType.PLUS, "+"), Token(TokenType.NUMBER, 3), Token(TokenType.CLOSEPAREN, ")"), Token(TokenType.VARIABLE, "a"), EOFToken()], BinOp(BinOp(Number(5), BinOperator.ADD, Number(3)), BinOperator.MULTIPLY, Variable("a")))
+        ([Token(TokenType.OPENPAREN, "("), Token(TokenType.NUMBER, 5), Token(TokenType.PLUS, "+"), Token(TokenType.NUMBER, 3), Token(TokenType.CLOSEPAREN, ")"), Token(TokenType.VARIABLE, "a"), EOFToken()], BinOp(BinOp(Number(5), BinOperator.ADD, Number(3)), BinOperator.MULTIPLY, Variable("a"))),
+        # abc -> (a*b)*c
+        ([Token(TokenType.VARIABLE, "a"), Token(TokenType.VARIABLE, "b"), Token(TokenType.VARIABLE, "c"), EOFToken()], BinOp(BinOp(Variable("a"), BinOperator.MULTIPLY, Variable("b")), BinOperator.MULTIPLY, Variable("c"))),
     ]
 )
 def test_implicit_multiplication(tokens, expected_ast):
