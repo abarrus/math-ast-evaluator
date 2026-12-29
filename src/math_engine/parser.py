@@ -24,11 +24,6 @@ TERM_SPECS = {
     TokenType.MOD: lambda node1, node2: BinOp(node1, BinOperator.MOD, node2)
 }
 
-EXPR_OPERATORS = {
-    TokenType.PLUS: BinOperator.ADD,
-    TokenType.MINUS: BinOperator.SUBTRACT
-}
-
 IMP_MUL_STARTS = [ TokenType.VARIABLE, TokenType.NUMBER, TokenType.OPENPAREN, TokenType.OPENBRACKET, TokenType.CONSTANT, TokenType.FUNC ]
 
 class Parser:
@@ -108,10 +103,13 @@ class Parser:
     def parse_expression(self):
         node = self.parse_term()
 
-        while (token_type := self.current().token_type) in EXPR_OPERATORS:
+        # subtracting is just adding -1 times the second operand
+        while (token_type := self.current().token_type) in (TokenType.PLUS, TokenType.MINUS):
             self.consume(token_type)
             node2 = self.parse_term()
-            node = BinOp(node, EXPR_OPERATORS[token_type], node2)
+            if token_type == TokenType.MINUS:
+                node2 = UnaryOp(node2, UnaryOperator.NEGATION)
+            node = BinOp(node, BinOperator.ADD, node2)
         
         return node
 

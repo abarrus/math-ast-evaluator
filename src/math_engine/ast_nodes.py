@@ -127,7 +127,6 @@ class Number(ASTNode):
 # Binary Operator
 class BinOperator(StrEnum):
     ADD = '+'
-    SUBTRACT = '-'
     MULTIPLY = '*'
     POWER = '^'
     MOD = '%'
