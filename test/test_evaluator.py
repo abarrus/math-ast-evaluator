@@ -364,3 +364,92 @@ def test_assign():
     assert result == Number(14)
     with pytest.raises(ValueError):
         evaluator.run(Variable("y"))
+
+@pytest.mark.parametrize(
+    "input_ast,expected_ast_result",
+    [
+        # basic remainder
+        pytest.param(
+            BinOp(Number(7), BinOperator.MOD, Number(3)),
+            Number(1),
+            id="basic_remainder",
+        ),
+        pytest.param(
+            BinOp(Number(10), BinOperator.MOD, Number(4)),
+            Number(2),
+            id="basic_remainder_even",
+        ),
+        # dividend smaller than divisor
+        pytest.param(
+            BinOp(Number(2), BinOperator.MOD, Number(5)),
+            Number(2),
+            id="dividend_lt_divisor",
+        ),
+        pytest.param(
+            BinOp(Fraction(Number(1), Number(2)), BinOperator.MOD, Number(3)),
+            Fraction(Number(1), Number(2)),
+            id="fraction_dividend_lt_divisor",
+        ),
+        # mod self is always 0 (for anything nonzero)
+        pytest.param(
+            BinOp(Number(5), BinOperator.MOD, Number(5)),
+            Number(0),
+            id="number_mod_self",
+        ),
+        pytest.param(
+            BinOp(
+                Function(FunctionType.SIN, [Number(50)]),
+                BinOperator.MOD,
+                Function(FunctionType.SIN, [Number(50)]),
+            ),
+            Number(0),
+            id="func_mod_self",
+        ),
+        # 0 mod anything nonzero = 0
+        pytest.param(
+            BinOp(Number(0), BinOperator.MOD, Number(5)),
+            Number(0),
+            id="zero_mod_number",
+        ),
+        pytest.param(
+            BinOp(Number(0), BinOperator.MOD, Fraction(Number(3), Number(2))),
+            Number(0),
+            id="zero_mod_fraction",
+        ),
+        # it's disagreed upon how to deal w/ negative mod.
+        # I decided to use the euclidean style where mod always results in a positive number
+        pytest.param(
+            BinOp(Number(-7), BinOperator.MOD, Number(3)),
+            Number(2),
+            id="euclidean_neg_dividend_pos_divisor",
+        ),
+        pytest.param(
+            BinOp(Number(7), BinOperator.MOD, Number(-3)),
+            Number(1),
+            id="euclidean_pos_dividend_neg_divisor",
+        ),
+        pytest.param(
+            BinOp(Number(-7), BinOperator.MOD, Number(-3)),
+            Number(1),
+            id="euclidean_neg_dividend_neg_divisor",
+        ),
+        pytest.param(
+            BinOp(Number(-2), BinOperator.MOD, Number(5)),
+            Number(3),
+            id="euclidean_neg_lt_divisor",
+        ),
+    ]
+)
+def test_modulus(input_ast, expected_ast_result):
+    evaluator = Evaluator()
+    result = evaluator.run(input_ast)
+    assert result == expected_ast_result
+
+def test_mod_zero_raises():
+    evaluator = Evaluator()
+    input_ast = BinOp(Number(0), BinOperator.MOD, Number(0))
+    with pytest.raises(ValueError):
+        evaluator.run(input_ast)
+    input_ast = BinOp(Number(5), BinOperator.MOD, Number(0))
+    with pytest.raises(ValueError):
+        evaluator.run(input_ast)
