@@ -43,6 +43,8 @@ class Evaluator:
             return self._eval_fraction(node)
         if isinstance(node, UnaryOp):
             return self._eval_unary(node)
+        if isinstance(node, Bars):
+            return self._eval_bars(node)
         else:
             return node
 
@@ -78,7 +80,7 @@ class Evaluator:
             common = math.gcd(nval, dval)
             return Fraction(Number(nval // common), Number(dval // common))
 
-        return node
+        return Fraction(numerator, denominator)
 
     def _eval_unary(self, node: UnaryOp) -> ASTNode:
         operand = self._eval(node.operand)
@@ -86,7 +88,13 @@ class Evaluator:
             if isinstance(operand, Number):
                 return Number(operand.value * -1)
             
-        return node
+        return UnaryOp(operand, node.operator)
+
+    def _eval_bars(self, node: Bars) -> ASTNode:
+        operand = self._eval(node.operand)
+        if isinstance(operand, Number):
+            return Number(abs(operand.value))
+        return operand
 
     @staticmethod
     def _add(n1: ASTNode, n2: ASTNode) -> ASTNode:
