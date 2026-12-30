@@ -1,3 +1,4 @@
+import math
 from .ast_nodes import (
     ASTNode,
     Assign,
@@ -68,6 +69,14 @@ class Evaluator:
         if denominator == Number(1):
             print(True)
             return numerator
+
+        if isinstance(numerator, Number) and isinstance(denominator, Number):
+            nval = numerator.value
+            dval = denominator.value
+            if nval % dval == 0:
+                return Number(nval // dval)
+            common = math.gcd(nval, dval)
+            return Fraction(Number(nval // common), Number(dval // common))
 
         return node
 
