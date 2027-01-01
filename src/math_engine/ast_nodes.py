@@ -22,6 +22,21 @@ class ASTNode:
             if not isinstance(value, expected_type):
                 raise TypeError(f"{name} must be {expected_type}, got {type(value).__name__}")
 
+    def __mul__(self, other):
+        return BinOp(self, BinOperator.MULTIPLY, other)
+
+    def __add__(self, other):
+        return BinOp(self, BinOperator.ADD, other)
+    
+    def __truediv__(self, other):
+        return Fraction(self, other)
+    
+    def __power__(self, other):
+        return BinOp(self, BinOperator.POWER, other)
+
+    def __sub__(self, other):
+        return BinOp(self, BinOperator.ADD, UnaryOp(other, UnaryOperator.NEGATION))
+
 class FunctionType(StrEnum):
     SIN = 'sin'
     COS = 'cos'
@@ -144,6 +159,18 @@ class BinOp(ASTNode):
     right: ASTNode
 
     def __repr__(self):
+        if self.operator == BinOperator.POWER and isinstance(self.right, Fraction):
+            denom = self.right.denominator
+            if isinstance(denom, Number) and denom.value == 2:
+                rootstr = f"sqrt({self.left})"
+            elif isinstance(denom, Number) and denom.value == 3:
+                rootstr = f"cbrt({self.left})"
+            else:
+                rootstr = f"nthroot({self.left}, {denom})"
+            if self.right.numerator == Number(1):
+                return rootstr
+            else:
+                return f"({rootstr})^{self.right.numerator}"
         return f"({self.left} {self.operator} {self.right})"
 
 @dataclass
