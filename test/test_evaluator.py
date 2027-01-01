@@ -417,26 +417,27 @@ def test_assign():
             id="zero_mod_fraction",
         ),
         # it's disagreed upon how to deal w/ negative mod.
-        # I decided to use the euclidean style where mod always results in a positive number
+        # I decided to use the floored modulo where the result takes the sign of the divisor.
+        # because that's what Python uses
         pytest.param(
             BinOp(Number(-7), BinOperator.MOD, Number(3)),
-            Number(2),
-            id="euclidean_neg_dividend_pos_divisor",
+            Number(2),  # -7 % 3 == 2
+            id="floored_neg_dividend_pos_divisor",
         ),
         pytest.param(
             BinOp(Number(7), BinOperator.MOD, Number(-3)),
-            Number(1),
-            id="euclidean_pos_dividend_neg_divisor",
+            Number(-2),  # 7 % -3 == -2 (was 1 in Euclidean)
+            id="floored_pos_dividend_neg_divisor",
         ),
         pytest.param(
             BinOp(Number(-7), BinOperator.MOD, Number(-3)),
-            Number(1),
-            id="euclidean_neg_dividend_neg_divisor",
+            Number(-1),  # -7 % -3 == -1 (was 1 in Euclidean)
+            id="floored_neg_dividend_neg_divisor",
         ),
         pytest.param(
             BinOp(Number(-2), BinOperator.MOD, Number(5)),
-            Number(3),
-            id="euclidean_neg_lt_divisor",
+            Number(3),  # -2 % 5 == 3
+            id="floored_neg_lt_divisor",
         ),
     ]
 )
