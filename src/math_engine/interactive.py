@@ -10,8 +10,10 @@ def main():
     evaluator = Evaluator()
     expr = ""
     print("q to quit")
-    while expr != "q":
+    while True:
         expr = input("Expr >>> ")
+        if expr == "q":
+            break
         tokens = tokenize(expr, TOKEN_MATCHES)
         print(tokens)
         parser = Parser(tokens, SPECS)
