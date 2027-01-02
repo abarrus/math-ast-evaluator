@@ -31,8 +31,8 @@ class ASTNode:
     def __truediv__(self, other):
         return Fraction(self, other)
     
-    def __power__(self, other):
-        return BinOp(self, BinOperator.POWER, other)
+    def __pow__(self, other):
+        return BinOp(self, BinOperator.POWER,  other)
 
     def __sub__(self, other):
         return BinOp(self, BinOperator.ADD, UnaryOp(other, UnaryOperator.NEGATION))
