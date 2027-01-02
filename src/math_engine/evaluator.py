@@ -63,6 +63,8 @@ class Evaluator:
             return self._eval_norm(node.operand)
         if isinstance(node, Function):
             return self._eval_function(node.function_type, node.args)
+        if isinstance(node, Matrix):
+            return self._eval_matrix(node.elements)
         else:
             return node
 
@@ -118,7 +120,66 @@ class Evaluator:
             return Number(abs(evaluated.value))
         elif isinstance(evaluated, UnaryOp) and evaluated.operator == UnaryOperator.NEGATION:
             return self._eval(Bars(evaluated.operand))
+        elif isinstance(evaluated, Matrix):
+            return self._det(operand)
         return evaluated
+
+    def _get_column_dimension(self, matrix: Matrix) -> int:
+        if len(matrix.elements) == 0:
+            return 0
+        row0 = matrix.elements[0]
+        if not isinstance(row0, Matrix):
+            # just a vector, make sure none of other elements are Matrices
+            for el in matrix.elements:
+                if isinstance(el, Matrix):
+                    raise ValueError(f"Matrix of improper dimensions: {matrix}")
+            return 1
+        col_dim = len(row0.elements)
+        if col_dim == 1:
+            # [[1], [2]] instead of [1, 2]
+            # don't deal with this case, just treat it as an error.
+            raise ValueError(f"Nested matrix just one element: {matrix}")
+        for el in matrix.elements:
+            if not isinstance(el, Matrix) or len(el.elements) != col_dim:
+                raise ValueError(f"Matrix of improper dimensions: {matrix}")
+        return col_dim
+
+    # get a submatrix where the specified row and column is removed.
+    # assumes any matrix given is 2x2 or larger
+    def _get_submatrix(self, row: int, col: int, matrix: Matrix):
+        elements = []
+        for index, el in enumerate(matrix.elements):
+            if index == row:
+                continue
+            if not isinstance(el, Matrix):
+                raise ValueError(f"Expected Matrix, found {type(el)}")
+            cols = el.elements[:col] + el.elements[col+1:]
+            elements.append(Matrix(cols) if len(cols) > 1 else cols[0])
+        print(f"submatrix: {elements}")
+        if len(elements) == 1:
+            return Matrix([elements[0]])
+        return Matrix(elements)
+
+    def _det(self, matrix: Matrix) -> ASTNode:
+        dim = self._get_column_dimension(matrix)
+
+        if dim == 0:
+            return 1
+
+        row0 = matrix.elements[0]
+        if dim == 1:
+            return row0
+
+        result = Number(0)
+        sign = 1
+        for col, el in enumerate(row0.elements):
+            submatrix = self._get_submatrix(0, col, matrix)
+            result = result + (Number(sign) * el * self._det(submatrix))
+            sign = -sign
+        return self._eval(result)
+
+    def _eval_matrix(self, elements: list[ASTNode]) -> Matrix:
+        return Matrix([self._eval(elem) for elem in elements])
 
     def _eval_variable(self, name: str) -> ASTNode:
         if name not in self.env:

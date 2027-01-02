@@ -15,7 +15,6 @@ def main():
         if expr == "q":
             break
         tokens = tokenize(expr, TOKEN_MATCHES)
-        print(tokens)
         parser = Parser(tokens, SPECS)
         parsed = parser.parse()
         print(parsed)
